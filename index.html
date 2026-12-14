@@ -38,8 +38,8 @@ canvas:active{cursor:grabbing}
 </style>
 <div id="load"><h1>비 갠 골목, 해질녘</h1><p id="lp">골목을 짓는 중…</p><div class="bar"><i id="lb"></i></div></div>
 <div id="ui"><div id="ttl"><b>비 갠 골목, 해질녘</b><span>Three.js 실시간 렌더링 · 모든 텍스처와 모델은 코드로 생성</span></div>
-<div id="ctl"><span id="fps"></span><button id="bAuto" type="button">자동 산책 끄기</button><select id="q" aria-label="화질"><option value="0">화질 낮음</option><option value="1">화질 보통</option><option value="2">화질 높음</option></select></div></div>
-<div id="help">드래그로 둘러보기 · WASD/방향키로 걷기 · 가만히 두면 자동 산책</div>
+<div id="ctl"><span id="fps"></span><button id="bAuto" type="button">자동 산책 켜기</button><select id="q" aria-label="화질"><option value="0">화질 낮음</option><option value="1">화질 보통</option><option value="2">화질 높음</option></select></div></div>
+<div id="help">드래그로 둘러보기 · WASD/방향키로 걷기 · 자동 산책은 오른쪽 위 버튼</div>
 <div id="fade"></div>
 <div id="joy"><i></i></div>
 
@@ -910,20 +910,20 @@ function applyQuality() {
 $('q').addEventListener('change', e => { quality = +e.target.value; applyQuality(); });
 
 /* ---------- walking ---------- */
-const P = { x: cxAt(8), z: 8, yaw: 0, pitch: 0.02, bob: 0, auto: true, idle: 0, t: 0 };
+const P = { x: cxAt(8), z: 8, yaw: 0, pitch: 0.02, bob: 0, auto: false, t: 0 };
 const keys = {};
-addEventListener('keydown', e => { keys[e.code] = true; if (/^(Key[WASD]|Arrow)/.test(e.code)) { setAuto(false); e.preventDefault(); } });
+addEventListener('keydown', e => { keys[e.code] = true; if (/^(Key[WASD]|Arrow)/.test(e.code)) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 let drag = null, joy = null;
 const cv = renderer.domElement;
-cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.clientX < innerWidth * .4 && e.clientY > innerHeight * .45) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; cv.setPointerCapture(e.pointerId); P.idle = 0; });
-cv.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; P.yaw -= dx * .0042; P.pitch = clamp(P.pitch - dy * .0036, -1.1, 1.1); P.idle = 0; if (P.auto && Math.hypot(dx, dy) > 2) P.lookHold = 4; });
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.clientX < innerWidth * .4 && e.clientY > innerHeight * .45) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; P.yaw -= dx * .0042; P.pitch = clamp(P.pitch - dy * .0036, -1.1, 1.1); if (P.auto && Math.hypot(dx, dy) > 2) P.lookHold = 4; });
 cv.addEventListener('pointerup', () => drag = null); cv.addEventListener('pointercancel', () => drag = null);
 const jz = $('joy'), jk = jz.firstElementChild;
-jz.addEventListener('pointerdown', e => { joy = { id: e.pointerId, x: 0, y: 0 }; jz.setPointerCapture(e.pointerId); setAuto(false); });
+jz.addEventListener('pointerdown', e => { joy = { id: e.pointerId, x: 0, y: 0 }; jz.setPointerCapture(e.pointerId); });
 jz.addEventListener('pointermove', e => { if (!joy) return; const r = jz.getBoundingClientRect(); let x = (e.clientX - r.left - 60) / 50, y = (e.clientY - r.top - 60) / 50; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; jk.style.transform = `translate(${x * 40}px,${y * 40}px)`; });
 jz.addEventListener('pointerup', () => { joy = null; jk.style.transform = ''; });
-function setAuto(v) { P.auto = v; P.idle = 0; $('bAuto').textContent = v ? '자동 산책 끄기' : '자동 산책 켜기'; }
+function setAuto(v) { P.auto = v; $('bAuto').textContent = v ? '자동 산책 끄기' : '자동 산책 켜기'; }
 $('bAuto').addEventListener('click', () => setAuto(!P.auto));
 const fade = $('fade'); let fading = false;
 function walk(dt) {
@@ -941,9 +941,8 @@ function walk(dt) {
     const sp = 1.15; P.z += f.d.z * sp * dt; P.x += f.d.x * sp * dt; const lat = (P.x - cxAt(P.z)); P.x -= (lat - .35 * Math.sin(P.t * .07)) * dt * .3; speed = sp;
     if (P.z < -128 && !fading) { fading = true; fade.style.opacity = 1; setTimeout(() => { P.z = 8; P.x = cxAt(8); P.yaw = 0; fade.style.opacity = 0; fading = false; }, 1300); }
   } else {
-    P.idle += dt; if (P.idle > 30) setAuto(true);
     const l = Math.hypot(mx, mz);
-    if (l > 0) { mx /= Math.max(1, l); mz /= Math.max(1, l); const sp = (keys.ShiftLeft || keys.ShiftRight ? 2.6 : 1.4); const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); P.x += (fx * mz + (-fz) * mx) * sp * dt; P.z += (fz * mz + fx * mx) * sp * dt; speed = sp * Math.min(1, l); P.idle = 0; }
+    if (l > 0) { mx /= Math.max(1, l); mz /= Math.max(1, l); const sp = (keys.ShiftLeft || keys.ShiftRight ? 2.6 : 1.4); const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); P.x += (fx * mz + (-fz) * mx) * sp * dt; P.z += (fz * mz + fx * mx) * sp * dt; speed = sp * Math.min(1, l); }
   }
   P.z = clamp(P.z, -152, 16); const c = cxAt(P.z), lat = clamp(P.x - c, -(ROAD_W / 2 + .2), ROAD_W / 2 + .2); P.x = c + lat;
   P.bob += dt * speed * 5.4; const amp = Math.min(1, speed);

@@ -1,6 +1,6 @@
 # After the Rain Alley (비 갠 골목, 해질녘)
 
-A narrow Korean residential alley just after the rain, at dusk, rendered in real time in the browser with Three.js. You walk through it in first person.
+A narrow Korean residential alley just after the rain, at dusk, rendered in real time in the browser with Three.js. You walk through it in first person, or switch on the auto-walk.
 
 No external 3D models or photo textures are used. Every building, prop and texture is generated in code at load time.
 
@@ -23,7 +23,7 @@ Open the printed URL. You can also turn on GitHub Pages for the `main` branch, r
 | Drag | Look around |
 | WASD / arrow keys | Walk (Shift to walk faster) |
 | Touch joystick (bottom left) | Walk on phones |
-| No input for 30 s | Auto-walk resumes |
+| Auto-walk button (top right) | Turn the auto-walk on or off |
 
 The quality menu at top right sets resolution, AO and reflection size. If the first seconds run below 28 fps, quality steps down on its own.
 
