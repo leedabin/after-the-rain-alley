@@ -4,6 +4,8 @@ A narrow Korean residential alley just after the rain, at dusk, rendered in real
 
 No external 3D models or photo textures are used. Every building, prop and texture is generated in code at load time.
 
+**Live demo: https://leedabin.github.io/after-the-rain-alley/**
+
 ![end of the alley](docs/end.jpg)
 
 ## Run it
@@ -14,7 +16,7 @@ It is a single `index.html`. Three.js (r170) loads from jsDelivr through an impo
 npx serve .        # or: python3 -m http.server
 ```
 
-Open the printed URL. You can also turn on GitHub Pages for the `main` branch, root folder.
+Open the printed URL. The live version is deployed with GitHub Pages from the `main` branch, root folder: https://leedabin.github.io/after-the-rain-alley/
 
 ## Controls
 
